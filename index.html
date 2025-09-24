@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Six Stitches</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Arial", sans-serif; }
+    body {
+      background: linear-gradient(135deg, #ffcce0, #ffd9cc);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: start;
+      padding: 20px;
+      color: #333;
+    }
+    h1 {
+      margin: 20px 0;
+      font-size: 2rem;
+      text-align: center;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 15px;
+      width: 100%;
+      max-width: 600px;
+      margin-top: 20px;
+    }
+    .card {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .inner {
+      position: relative;
+      width: 100%;
+      padding-top: 100%; /* Square cards */
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+    .card.revealed .inner {
+      transform: rotateY(180deg);
+    }
+    .front, .back {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      backface-visibility: hidden;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      padding: 10px;
+      text-align: center;
+    }
+    .front {
+      background: #ffe6f0;
+      color: #888;
+    }
+    .back {
+      background: white;
+      transform: rotateY(180deg);
+      border: 2px solid #ff80a8;
+    }
+    button {
+      margin-top: 25px;
+      background: #ff6699;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover { background: #e65c8a; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <h1>💖 Six Stitches 💖</h1>
+  <p>Each stitch is a step in your healing. One card per day will reveal a little surprise we’ll share together.</p>
+
+  <div class="grid" id="cardGrid">
+    <div class="card revealed">
+      <div class="inner">
+        <div class="front">Stitch 1</div>
+        <div class="back">🌸 Flowers + a handwritten letter (already sent!)</div>
+      </div>
+    </div>
+    <div class="card"><div class="inner"><div class="front">Stitch 2</div><div class="back">💆 A gentle head massage</div></div></div>
+    <div class="card"><div class="inner"><div class="front">Stitch 3</div><div class="back">🍰 A sweet treat (Leaf and lean smoothie)</div></div></div>
+    <div class="card"><div class="inner"><div class="front">Stitch 4</div><div class="back">🎶 An evening playlist and a ride </div></div></div>
+    <div class="card"><div class="inner"><div class="front">Stitch 5</div><div class="back">☕ A cozy tea/coffee date</div></div></div>
+    <div class="card"><div class="inner"><div class="front">Stitch 6</div><div class="back">✉️ A letter about us & healing</div></div></div>
+  </div>
+
+  <button id="revealBtn">🎲 Roll to reveal today’s stitch</button>
+
+  <script>
+    const cards = Array.from(document.querySelectorAll('.card'));
+    const button = document.getElementById('revealBtn');
+
+    // Return YYYY-MM-DD of today
+    function todayStr() {
+      const d = new Date();
+      return d.getFullYear() + "-" + (d.getMonth()+1).toString().padStart(2,'0') + "-" + d.getDate().toString().padStart(2,'0');
+    }
+
+    // Load revealed cards from localStorage
+    const revealedIndexes = JSON.parse(localStorage.getItem("revealedCards") || "[]");
+    revealedIndexes.forEach(i => {
+      if (cards[i]) cards[i].classList.add("revealed");
+    });
+
+    // Already revealed all?
+    if (revealedIndexes.length === cards.length) {
+      button.disabled = true;
+      button.textContent = "All stitches revealed 💖";
+    }
+
+    // Button click
+    button.addEventListener('click', () => {
+      const lastRevealDate = localStorage.getItem("lastRevealDate");
+      const today = todayStr();
+
+      if (lastRevealDate === today) {
+        alert("💡 Only one stitch can be revealed today. Try again tomorrow!");
+        return;
+      }
+
+      const hiddenCards = cards
+        .map((c,i)=>({c,index:i}))
+        .filter(obj => !obj.c.classList.contains('revealed'));
+
+      if (hiddenCards.length === 0) {
+        button.disabled = true;
+        button.textContent = "All stitches revealed 💖";
+        return;
+      }
+
+      const pick = hiddenCards[Math.floor(Math.random() * hiddenCards.length)];
+      pick.c.classList.add('revealed');
+
+      // Save state
+      revealedIndexes.push(pick.index);
+      localStorage.setItem("revealedCards", JSON.stringify(revealedIndexes));
+      localStorage.setItem("lastRevealDate", today);
+
+      if (hiddenCards.length === 1) {
+        button.disabled = true;
+        button.textContent = "All stitches revealed 💖";
+      }
+    });
+  </script>
+</body>
+</html>
